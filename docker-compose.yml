@@ -6,3 +6,32 @@ services:
     container_name: apexstrat_redis
     ports:
       - "6379:6379"
+
+  web:
+    build: .
+    container_name: apexstrat_web
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - fastf1_cache:/app/cache
+    environment:
+      - FASTF1_CACHE_PATH=/app/cache
+      - REDIS_URL=redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  celery:
+    build: .
+    container_name: apexstrat_celery
+    command: celery -A app.tasks.celery_tasks worker --loglevel=info
+    volumes:
+      - fastf1_cache:/app/cache
+    environment:
+      - FASTF1_CACHE_PATH=/app/cache
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+
+volumes:
+  fastf1_cache:

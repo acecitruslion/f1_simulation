@@ -1,20 +1,31 @@
 import numpy as np
 from app.models import SimulationRequest, StrategyResult
 
-def run_monte_carlo_simulation(request: SimulationRequest) -> dict:
+def run_monte_carlo_simulation(
+    request: SimulationRequest,
+    base_pace: float = 80.0,
+    track_temp: float = 35.0,
+    sc_probability: float = 15.0,
+) -> dict:
     """
     Executes vectorized parallel Monte Carlo simulations for multiple F1 race strategies.
+
+    Parameters
+    ----------
+    request       : Validated SimulationRequest (strategies, driver, iterations).
+    base_pace     : Driver's real fastest lap time in seconds, sourced from FastF1 telemetry.
+    track_temp    : Mean track surface temperature in °C, sourced from FastF1 telemetry.
+    sc_probability: Historical safety car probability (%) for this circuit.
     """
     num_sims = request.simulations
     results = {}
-    
-    # Track-specific configuration (Simplified baseline values)
-    base_pace = 80.0  # 1 minute 20 seconds baseline lap time
+
+    # Track-specific configuration — base_pace is injected from real telemetry
     total_laps = 55
-    
+
     # Track temperature multiplier
     # Higher temps multiply the tire degradation rate
-    temp_mult = 1.0 + (max(0, request.track_temperature_celsius - 25.0) * 0.01)
+    temp_mult = 1.0 + (max(0, track_temp - 25.0) * 0.01)
 
     for strategy in request.strategies_to_test:
         # Initialize an array to track the total cumulative race time for all 10,000 simulations
@@ -52,9 +63,9 @@ def run_monte_carlo_simulation(request: SimulationRequest) -> dict:
             lap_times += random_chaos
             
             # 4. Probabilistic Safety Car Check
-            # Dice roll based on user-provided probability
+            # Dice roll based on historical circuit SC probability (injected from worker lookup table)
             sc_dice_rolls = np.random.uniform(0, 100, size=num_sims)
-            sc_triggered = sc_dice_rolls < (request.safety_car_probability_percent / total_laps)
+            sc_triggered = sc_dice_rolls < (sc_probability / total_laps)
             
             # Under a safety car, gaps neutralize and lap times dramatically slow down
             lap_times = np.where(sc_triggered, lap_times + 15.0, lap_times)

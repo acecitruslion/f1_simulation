@@ -6,3 +6,4 @@ fastf1
 celery
 redis
 pydantic
+aiofiles

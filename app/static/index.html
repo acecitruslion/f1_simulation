@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexStrat Engine — F1 Strategy Dashboard</title>
+    <!-- Google Fonts: Outfit (modern, race-tech aesthetic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Vanilla CSS stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- Chart.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-logo">
+            <span class="logo-red">APEX</span>STRAT <span class="logo-badge">ENGINE</span>
+        </div>
+        <div class="header-meta">
+            <span class="status-indicator online"></span> Backend Connected
+            <a href="/docs" target="_blank" class="docs-link">API Docs</a>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        <!-- Panel 1: Simulation Setup & Configuration -->
+        <section class="panel config-panel">
+            <h2><span class="icon">🏎️</span> Race Configuration</h2>
+            <form id="simulation-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="year">Season Year</label>
+                        <input type="number" id="year" name="year" value="2023" min="2018" max="2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="driver">Driver Code</label>
+                        <input type="text" id="driver" name="driver" value="VER" placeholder="e.g., VER, HAM, LEC" max="3" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="track_event">Event / Circuit Name</label>
+                    <input type="text" id="track_event" name="track_event" value="Italian Grand Prix" placeholder="e.g. Italian Grand Prix, Monaco Grand Prix" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="session">Session</label>
+                        <select id="session" name="session">
+                            <option value="R" selected>Race (R)</option>
+                            <option value="Q">Qualifying (Q)</option>
+                            <option value="FP1">Free Practice 1</option>
+                            <option value="FP2">Free Practice 2</option>
+                            <option value="FP3">Free Practice 3</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="simulations">Monte Carlo Iterations</label>
+                        <input type="number" id="simulations" name="simulations" value="5000" min="100" max="50000" required>
+                    </div>
+                </div>
+
+                <div class="strategies-header">
+                    <h3>Strategies to Test</h3>
+                    <button type="button" id="add-strategy-btn" class="btn btn-secondary btn-sm">+ Add Strategy</button>
+                </div>
+
+                <div id="strategies-container">
+                    <!-- Dynamic strategy cards will be injected here by JS -->
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block">Run Simulation</button>
+            </form>
+        </section>
+
+        <!-- Panel 2: Live Status & Results Panel -->
+        <section class="panel results-panel">
+            <div id="results-placeholder" class="placeholder-view">
+                <div class="placeholder-icon">📊</div>
+                <h3>Ready to Simulate</h3>
+                <p>Configure the race weekend details and pit stop stints, then press <strong>Run Simulation</strong> to compute stochastic probabilities.</p>
+            </div>
+
+            <div id="results-loader" class="loader-view hidden">
+                <div class="spinner"></div>
+                <h3 id="loader-title">Fetching Live Telemetry</h3>
+                <p id="loader-subtitle">Loading event lap times and calculating track surface temperatures...</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <div id="results-content" class="results-view hidden">
+                <h2><span class="icon">🏆</span> Simulation Results</h2>
+
+                <div class="metrics-row">
+                    <div class="metric-card highlight-card">
+                        <div class="metric-label">Winning Strategy</div>
+                        <div id="metric-winner" class="metric-value">One-Stop</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Base Lap Pace</div>
+                        <div id="metric-pace" class="metric-value">83.5s</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Track Temperature</div>
+                        <div id="metric-temp" class="metric-value">44.7°C</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Safety Car Probability</div>
+                        <div id="metric-sc" class="metric-value">30.0%</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-wrapper">
+                        <h3>Strategy Win Probability (%)</h3>
+                        <div class="doughnut-container">
+                            <canvas id="probability-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-table-container">
+                    <h3>Detailed Simulation Statistics</h3>
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Strategy Name</th>
+                                <th>Avg Race Time</th>
+                                <th>Best Case (10th %)</th>
+                                <th>Worst Case (90th %)</th>
+                                <th>Std Dev (Stability)</th>
+                                <th>Win Probability</th>
+                                <th>Risk Factor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-table-body">
+                            <!-- Dynamic rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Frontend application logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
